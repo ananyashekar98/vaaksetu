@@ -1,6 +1,4 @@
-
-"""
-Per-connection streaming logic: energy VAD + rolling utterance transcription.
+"""Per-connection streaming logic: energy VAD + rolling utterance transcription.
 
 Protocol (client -> server)
   binary frame : raw little-endian int16 PCM, mono, 16 kHz
@@ -15,6 +13,7 @@ Protocol (server -> client)
   {"type":"flushed"}
 """
 import asyncio
+import os
 
 import numpy as np
 
@@ -23,7 +22,9 @@ from . import stt
 SR = 16000
 SILENCE_END = 0.8      # seconds of silence that close an utterance
 MAX_UTTERANCE = 25.0   # hard cap so a long monologue is still committed in pieces
-PARTIAL_EVERY = 1.0    # seconds of new audio between interim results
+# Seconds of new audio between interim results. The remote API has a free-tier
+# rate limit (20 requests/min), so interim results are less frequent there.
+PARTIAL_EVERY = float(os.getenv("PARTIAL_EVERY", "4.0" if stt.BACKEND == "groq" else "1.0"))
 MIN_SPEECH = 0.25      # ignore blips shorter than this
 BASE_THRESHOLD = 0.012
 
@@ -110,9 +111,8 @@ class StreamSession:
     async def _partial(self, audio: np.ndarray, uid: int):
         try:
             text, lang, _ = await self._run(audio, final=False)
-        except Exception as exc:
-            await self.send({"type": "error", "message": str(exc)})
-            return
+        except Exception:
+            return  # interim results are best-effort (e.g. rate-limited): skip silently
         if uid == self.uid and text:  # drop stale results from finished utterances
             await self.send({"type": "partial", "text": text, "language": lang})
 
