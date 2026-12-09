@@ -1,3 +1,4 @@
+**Live demo:** https://vaaksetu-o3le.onrender.com (free tier: the first load after idle takes about a minute to wake up)
 # VaakSetu (वाक्‌सेतु) — real-time Hindi + English speech-to-text
 
 Speak a sentence that mixes Hindi and English and watch it being transcribed live.
