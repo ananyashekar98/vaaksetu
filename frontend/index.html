@@ -1,0 +1,128 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>VaakSetu · Hindi + English speech to text</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="logo">वा</span>
+      <div>
+        <h1>VaakSetu</h1>
+        <p>वाक्‌सेतु · real-time Hindi · Kannada · English speech to text</p>
+      </div>
+    </div>
+    <span id="health" class="pill">connecting…</span>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="live">Live transcription</button>
+    <button class="tab" data-tab="history">History dashboard</button>
+  </nav>
+
+  <main>
+    <!-- ============================ LIVE ============================ -->
+    <section id="live" class="panel active">
+      <div class="card controls">
+        <label>Language mode
+          <select id="lang">
+            <option value="auto">Auto-detect (per sentence)</option>
+            <option value="hinglish">Hinglish (Hindi in Roman letters)</option>
+            <option value="hi">Hindi (Devanagari + English words)</option>
+            <option value="kanglish">Kanglish (Kannada in Roman letters)</option>
+            <option value="kn">Kannada (ಕನ್ನಡ script + English words)</option>
+            <option value="en">English</option>
+          </select>
+        </label>
+        <label>Title
+          <input id="title" type="text" maxlength="200" placeholder="Untitled recording">
+        </label>
+        <label class="check"><input id="autosave" type="checkbox" checked> Auto-save when I stop</label>
+      </div>
+
+      <div class="card stage">
+        <button id="mic" class="mic" aria-label="Start recording">
+          <svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12z"/></svg>
+        </button>
+        <div class="meter"><div id="level"></div></div>
+        <p id="status" class="muted">Press the mic and speak. Mix Hindi and English freely.</p>
+      </div>
+
+      <div class="card">
+        <div class="row between">
+          <h2>Transcript</h2>
+          <div class="row gap">
+            <button id="copy" class="ghost">Copy</button>
+            <button id="clear" class="ghost">Clear</button>
+            <button id="save" class="primary">Save to history</button>
+          </div>
+        </div>
+        <div id="transcript" class="transcript" lang="hi">
+          <span class="muted">Your words will appear here as you speak…</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================== HISTORY =========================== -->
+    <section id="history" class="panel">
+      <div class="stats">
+        <div class="card stat"><b id="s-total">0</b><span>transcriptions</span></div>
+        <div class="card stat"><b id="s-words">0</b><span>words</span></div>
+        <div class="card stat"><b id="s-min">0</b><span>minutes spoken</span></div>
+        <div class="card stat"><div id="s-langs" class="chips"></div><span>languages</span></div>
+      </div>
+
+      <div class="card">
+        <div class="row between wrap">
+          <input id="search" type="search" placeholder="Search text or title…">
+          <div class="row gap">
+            <button id="export" class="ghost">Export CSV</button>
+            <button id="new" class="primary">+ New note</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Title</th><th>Transcript</th><th>Lang</th><th>Words</th><th>Created</th><th></th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <div class="row between pager">
+          <span id="count" class="muted"></span>
+          <div class="row gap">
+            <button id="prev" class="ghost">‹ Prev</button>
+            <span id="pageno" class="muted"></span>
+            <button id="next" class="ghost">Next ›</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="dlg">
+    <form id="form" method="dialog">
+      <h2 id="dlg-title">Edit transcription</h2>
+      <label>Title <input id="f-title" maxlength="200" required></label>
+      <label>Language
+        <select id="f-lang">
+          <option value="auto">auto</option>
+          <option value="hinglish">hinglish</option>
+          <option value="hi">hi</option><option value="kn">kn</option><option value="kanglish">kanglish</option><option value="en">en</option>
+          <option value="mixed">mixed</option>
+        </select>
+      </label>
+      <label>Transcript <textarea id="f-text" rows="9" required lang="hi"></textarea></label>
+      <div class="row gap end">
+        <button type="button" id="f-cancel" class="ghost">Cancel</button>
+        <button type="submit" class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
